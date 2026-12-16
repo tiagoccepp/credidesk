@@ -28,12 +28,13 @@ Support agent for a card issuer: FastAPI backend in `backend/`, React workbench 
 ```text
 python -m pytest -q
 python -m ruff check backend scripts api
+python -m mypy backend
 python -m backend.evals.runner
 python scripts/check_secrets.py
 cd frontend && npm run build
 ```
 
-All five must pass before a change is considered done.
+All six must pass before a change is considered done.
 
 ## Conventions
 

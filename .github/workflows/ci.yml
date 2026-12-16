@@ -20,9 +20,11 @@ jobs:
         run: python scripts/check_secrets.py
       - name: Lint with ruff
         run: ruff check backend scripts api
+      - name: Type-check with mypy
+        run: mypy backend
       - name: Run unit, security, and API tests
         run: pytest -v
-      - name: Run 42-case Golden Dataset eval gate
+      - name: Run 48-case Golden Dataset eval gate
         run: python -m backend.evals.runner
 
   frontend-build:

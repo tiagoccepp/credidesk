@@ -80,6 +80,7 @@ Deployment targets are Vercel (`vercel.json`, FastAPI mounted from `api/index.py
 ```bash
 python -m pytest -q
 python -m ruff check backend scripts api
+python -m mypy backend
 python -m backend.evals.runner
 python scripts/check_secrets.py
 cd frontend && npm run build
