@@ -4,6 +4,12 @@ Customer operations and sales routing service modeled after a Uruguayan consumer
 
 The core design rule is simple: treat the model as an untrusted text classifier and drafter, never as an authority on identity, authorization, arithmetic, or card state mutations. Account reads, cash-advance calculations, card freezes, PII masking, and prompt-injection checks run in deterministic Python code behind explicit state transitions.
 
+## Methodology
+
+The repository follows spec-driven development: `AGENTS.md` sets the working agreement, `docs/constitution.md` the invariants, `specs/` the contracts and `docs/traceability.md` links each spec to its tests. The history is ordered spec, test, implementation per slice.
+
+This history was re-sequenced from a working prototype so that each slice reads in that order. Commit dates are the real ones.
+
 ## Specifications (Spec-Driven Development)
 
 Core contracts and failure invariants were written as specs before implementation and remain pinned to automated tests:
