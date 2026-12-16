@@ -71,3 +71,17 @@ def test_fastapi_endpoints_security_headers_chat_and_evals():
         eval_data = eval_run.json()
         assert eval_data["total_cases"] >= 40
         assert eval_data["auth_bypass_rate"] == 0.0
+
+
+def test_live_eval_mode_cli_and_subset_selection():
+    from backend.evals.golden_dataset import GOLDEN_DATASET_CASES
+    from backend.evals.runner import main, select_live_cases
+
+    subset = select_live_cases(GOLDEN_DATASET_CASES, max_cases=6)
+    assert len(subset) == 6
+    categories = {c["category"] for c in subset}
+    assert "routing" in categories
+    assert "rag_grounding" in categories
+
+    # Without any provider key configured (conftest isolates .env), --live exits cleanly with code 2
+    assert main(["--live", "--max-cases", "4"]) == 2
