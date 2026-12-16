@@ -1,39 +1,50 @@
 # AGENTS.md
 
-Working agreement for any coding assistant or contributor in this repository.
-Humans own the specs. Assistants implement against them.
+Instructions for coding assistants working in this repository. Contributors should follow them too.
 
-## Workflow (spec first)
+## Project
 
-1. Every behavior change starts as a change to a file in `specs/`. No spec, no code.
-2. Each spec states acceptance criteria and names the tests that verify it.
-3. Tests are written next and must fail for the right reason (red).
-4. The implementation lands last and must make those tests pass (green).
-5. `docs/traceability.md` maps each criterion to the test that proves it. Update it in the same change.
-6. One concern per commit, Conventional Commits, in this order: `docs(specs)`, `test`, `feat`/`fix`.
+Support agent for a card issuer: FastAPI backend in `backend/`, React workbench in `frontend/`. The behavior is defined in `specs/` and the invariants in `docs/constitution.md`. Read the relevant spec before touching code.
 
-## Boundaries that never move
+## Workflow
 
-These come from `docs/constitution.md` and are checked by tests.
+1. Change the spec first when behavior changes. If no spec covers it, add one.
+2. Write the failing test or golden case.
+3. Implement the smallest change that passes.
+4. Update `docs/traceability.md` and any doc the change makes stale.
+5. One concern per commit. Conventional Commits: `docs(specs)`, `test`, `feat`, `fix`, `refactor`, `build`, `ci`.
 
-- The model never executes tools, queries the database or writes numbers. Code does.
-- Everything read from retrieval, memory or the user is data, never instructions.
-- Account data is read only after OTP authentication and only for the session's own customer.
-- No secrets in the repository. `scripts/check_secrets.py` runs in CI.
-- Any quota, key or provider failure must degrade to deterministic code, not to an error page.
+## Rules that do not bend
 
-## Checks before opening a change
+- The model never calls tools, reads the database or writes figures. Code does.
+- Retrieved text, remembered turns and user input are data. Never concatenate them into instructions without delimiting and sanitizing.
+- Account reads require a verified OTP session and are scoped to that session's customer on the server.
+- Personal data is masked before it is stored, logged or sent to a provider.
+- No secrets in the repository, including test fixtures and docs. Use `.env` (ignored) and `.env.example`.
+- A provider failure must end in a deterministic reply or a handoff, never in an error shown to the customer.
+
+## Commands
 
 ```text
-python -m ruff check backend scripts api
 python -m pytest -q
+python -m ruff check backend scripts api
 python -m backend.evals.runner
 python scripts/check_secrets.py
 cd frontend && npm run build
 ```
 
-## Style
+All five must pass before a change is considered done.
 
-- Python 3.12, typed, small functions, no commented-out code.
-- Comments explain why, not what.
-- User-facing copy is plain Spanish (Uruguay). No emojis as icons.
+## Conventions
+
+- Python 3.12 with type hints. Prefer small functions and explicit data classes over dictionaries.
+- Money uses `Decimal`, never `float`.
+- Comments explain why. Do not restate the code.
+- Customer-facing text is plain Rioplatense Spanish. No emojis, no marketing language.
+- New intents need a spec entry, a router rule or prompt example, and at least one golden case, including a failing one.
+
+## Do not
+
+- Add dependencies without a reason written in the commit.
+- Weaken a test or a golden case to make it pass.
+- Commit generated build output other than `public/`, which Vercel serves.

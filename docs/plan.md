@@ -4,7 +4,7 @@ Order of work. Each slice is a spec, then its tests, then its implementation. Sl
 
 | Slice | Spec | Delivers |
 |---|---|---|
-| 0 | none | Repository rules, constitution, product brief, ADRs |
+| 0 | none | Working agreement, constitution, product brief, ADRs |
 | 1 | 002 (security part) | PII masking, injection firewall, secret scanner, settings and schemas |
 | 2 | 002 (memory) and 004 | Storage, OTP authentication, dual-TTL memory, signed checkpoints |
 | 3 | 001 (knowledge) | Hybrid retrieval, citation verifier, finance math, knowledge base |
@@ -15,7 +15,7 @@ Order of work. Each slice is a spec, then its tests, then its implementation. Sl
 
 ## Architecture notes
 
-See `docs/architecture.md` for the request pipeline and `docs/security-model.md` for the threat model.
+See `docs/tasks.md` for the task list, `docs/architecture.md` for the request pipeline and `docs/security-model.md` for the threat model.
 
 ## Risks and open points
 
