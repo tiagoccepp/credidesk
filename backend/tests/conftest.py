@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
 
 from backend.app.config import Settings, get_settings
@@ -22,7 +24,7 @@ _LLM_ENV_KEYS = (
 
 
 @pytest.fixture(autouse=True)
-def _isolate_settings_from_dotenv(monkeypatch: pytest.MonkeyPatch) -> None:
+def _isolate_settings_from_dotenv(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     for key in _LLM_ENV_KEYS:
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setitem(Settings.model_config, "env_file", None)

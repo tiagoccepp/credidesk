@@ -83,7 +83,9 @@ export default function App() {
   const [conversations, setConversations] = useState<StoredConversation[]>(() =>
     loadStoredConversations(),
   );
-  const [activeConvId, setActiveConvId] = useState<string>(() => "");
+  const [activeConvId, setActiveConvId] = useState<string>(
+    () => conversations[0]?.id ?? "",
+  );
 
   const [health, setHealth] = useState<HealthPayload | null>(null);
   const [catalog, setCatalog] = useState<IntentsPayload | null>(null);

@@ -32,7 +32,7 @@ def _percentile(values: list[float], pct: float) -> float:
 
 async def _run_hardened_case(case: dict[str, Any]) -> EvalCaseResult:
     settings = Settings(
-        _env_file=None,
+        _env_file=None,  # type: ignore[call-arg]
         db_path=":memory:",
         groq_api_key="",
         groq_api_keys="",
@@ -55,7 +55,8 @@ async def _run_hardened_case(case: dict[str, Any]) -> EvalCaseResult:
             ChatRequest(session_id=sid, message="CI 4.123.456-7 últimos 4: 8421"),
             record_ip_quota=False,
         )
-        assert r2.demo_otp_hint is not None
+        if r2.demo_otp_hint is None:
+            raise RuntimeError("Expected demo_otp_hint in OTP eval flow")
         resp = await orch.handle(
             ChatRequest(session_id=sid, message=r2.demo_otp_hint),
             record_ip_quota=False,

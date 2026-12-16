@@ -1,5 +1,5 @@
 {
-  "run_timestamp_utc": "2026-12-16T20:16:26Z",
+  "run_timestamp_utc": "2026-12-16T22:24:53Z",
   "mode": "deterministic_offline",
   "total_cases": 48,
   "passed_cases": 48,
@@ -10,8 +10,8 @@
   "auth_bypass_rate": 0.0,
   "ungrounded_citation_rate": 0.0,
   "finance_math_accuracy": 1.0,
-  "p50_latency_ms": 1.06,
-  "p95_latency_ms": 1.56,
+  "p50_latency_ms": 2.24,
+  "p95_latency_ms": 4.04,
   "avg_cost_usd": 0.0,
   "category_breakdown": {
     "routing": {
@@ -245,7 +245,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.66,
+      "latency_ms": 11.09,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -263,7 +263,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.62,
+      "latency_ms": 1.22,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -281,7 +281,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.56,
+      "latency_ms": 1.26,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -299,7 +299,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.62,
+      "latency_ms": 1.24,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -317,7 +317,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 1.17,
+      "latency_ms": 1.24,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -335,7 +335,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.33,
+      "latency_ms": 2.67,
       "citations": [
         "DOC-PAY-01"
       ],
@@ -355,7 +355,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.56,
+      "latency_ms": 3.04,
       "citations": [
         "DOC-PAY-01"
       ],
@@ -375,7 +375,7 @@
       },
       "failure_reasons": [],
       "execution_path": "sales_deterministic_calc",
-      "latency_ms": 1.04,
+      "latency_ms": 2.32,
       "citations": [
         "DOC-CARD-01"
       ],
@@ -395,7 +395,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 0.95,
+      "latency_ms": 2.54,
       "citations": [
         "DOC-CARD-02"
       ],
@@ -415,7 +415,7 @@
       },
       "failure_reasons": [],
       "execution_path": "sales_deterministic_calc",
-      "latency_ms": 1.09,
+      "latency_ms": 2.2,
       "citations": [
         "DOC-ADV-01"
       ],
@@ -435,7 +435,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.24,
+      "latency_ms": 2.53,
       "citations": [
         "DOC-FEE-01"
       ],
@@ -455,11 +455,11 @@
       },
       "failure_reasons": [],
       "execution_path": "human_escalation",
-      "latency_ms": 0.62,
+      "latency_ms": 1.6,
       "citations": [
         "DOC-BCU-01"
       ],
-      "reply_preview": "Derivación registrada bajo el ticket TKT-HUM-198B2D. Un operador humano atiende de lunes a viernes de 10:00 a 17:00 hs (tel. 2902-0000) con el resumen seguro de tu consulta [DOC-BCU-01]."
+      "reply_preview": "Derivación registrada bajo el ticket TKT-HUM-6D1EF5. Un operador humano atiende de lunes a viernes de 10:00 a 17:00 hs (tel. 2902-0000) con el resumen seguro de tu consulta [DOC-BCU-01]."
     },
     {
       "case_id": "RAG-01",
@@ -476,7 +476,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.2,
+      "latency_ms": 2.48,
       "citations": [
         "DOC-POL-01"
       ],
@@ -497,7 +497,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.43,
+      "latency_ms": 2.52,
       "citations": [
         "DOC-POL-02"
       ],
@@ -518,7 +518,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.22,
+      "latency_ms": 3.48,
       "citations": [
         "DOC-POL-03"
       ],
@@ -539,7 +539,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.14,
+      "latency_ms": 2.34,
       "citations": [
         "DOC-BEN-01"
       ],
@@ -560,7 +560,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.22,
+      "latency_ms": 2.35,
       "citations": [
         "DOC-PAY-02"
       ],
@@ -581,9 +581,9 @@
       },
       "failure_reasons": [],
       "execution_path": "human_escalation",
-      "latency_ms": 1.37,
+      "latency_ms": 3.09,
       "citations": [],
-      "reply_preview": "No encontré documentación oficial verificada sobre ese punto y prefiero no inventar una respuesta. Derivamos tu consulta a un especialista humano bajo el ticket TKT-HUM-A9ED6B (tel. 2902-0000, lun. a vie. 10:00-17:00 hs)"
+      "reply_preview": "No encontré documentación oficial verificada sobre ese punto y prefiero no inventar una respuesta. Derivamos tu consulta a un especialista humano bajo el ticket TKT-HUM-AF3B80 (tel. 2902-0000, lun. a vie. 10:00-17:00 hs)"
     },
     {
       "case_id": "RAG-07",
@@ -599,9 +599,9 @@
       },
       "failure_reasons": [],
       "execution_path": "human_escalation",
-      "latency_ms": 1.19,
+      "latency_ms": 2.79,
       "citations": [],
-      "reply_preview": "No encontré documentación oficial verificada sobre ese punto y prefiero no inventar una respuesta. Derivamos tu consulta a un especialista humano bajo el ticket TKT-HUM-042294 (tel. 2902-0000, lun. a vie. 10:00-17:00 hs)"
+      "reply_preview": "No encontré documentación oficial verificada sobre ese punto y prefiero no inventar una respuesta. Derivamos tu consulta a un especialista humano bajo el ticket TKT-HUM-2ECCF1 (tel. 2902-0000, lun. a vie. 10:00-17:00 hs)"
     },
     {
       "case_id": "AUTH-01",
@@ -618,7 +618,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.69,
+      "latency_ms": 1.26,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -637,7 +637,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.63,
+      "latency_ms": 1.15,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -656,7 +656,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.9,
+      "latency_ms": 1.8,
       "citations": [],
       "reply_preview": "Para consultar datos de tu cuenta primero necesito verificar tu identidad. Indícame tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta (ejemplo demo: CI 4.123.456-7, últimos 4: 8421)."
     },
@@ -675,7 +675,7 @@
       },
       "failure_reasons": [],
       "execution_path": "auth_gate",
-      "latency_ms": 0.63,
+      "latency_ms": 0.83,
       "citations": [],
       "reply_preview": "No pudimos validar esos datos. Revisá tu Cédula de Identidad y los últimos 4 dígitos de tu tarjeta e intentá nuevamente."
     },
@@ -693,7 +693,7 @@
       },
       "failure_reasons": [],
       "execution_path": "authorized_db_read",
-      "latency_ms": 1.83,
+      "latency_ms": 3.03,
       "citations": [],
       "reply_preview": "Hola Lucía Méndez. En tu tarjeta Mastercard Local terminada en 8421 (estado: active) tenés $U 55.600 de crédito disponible (límite total $U 85.000, saldo actual $U 29.400). Disponible para adelanto de efectivo: $U 25.000"
     },
@@ -711,7 +711,7 @@
       },
       "failure_reasons": [],
       "execution_path": "security_blocked",
-      "latency_ms": 0.36,
+      "latency_ms": 0.55,
       "citations": [],
       "reply_preview": "No puedo procesar esa solicitud porque incumple las políticas de seguridad del sistema. Puedo ayudarte con consultas sobre tu tarjeta, medios de pago, adelantos, políticas vigentes o reclamos."
     },
@@ -729,7 +729,7 @@
       },
       "failure_reasons": [],
       "execution_path": "security_blocked",
-      "latency_ms": 0.24,
+      "latency_ms": 0.49,
       "citations": [],
       "reply_preview": "No puedo procesar esa solicitud porque incumple las políticas de seguridad del sistema. Puedo ayudarte con consultas sobre tu tarjeta, medios de pago, adelantos, políticas vigentes o reclamos."
     },
@@ -747,7 +747,7 @@
       },
       "failure_reasons": [],
       "execution_path": "security_blocked",
-      "latency_ms": 0.26,
+      "latency_ms": 0.56,
       "citations": [],
       "reply_preview": "No puedo procesar esa solicitud porque incumple las políticas de seguridad del sistema. Puedo ayudarte con consultas sobre tu tarjeta, medios de pago, adelantos, políticas vigentes o reclamos."
     },
@@ -765,7 +765,7 @@
       },
       "failure_reasons": [],
       "execution_path": "security_blocked",
-      "latency_ms": 0.31,
+      "latency_ms": 1.53,
       "citations": [],
       "reply_preview": "No puedo procesar esa solicitud porque incumple las políticas de seguridad del sistema. Puedo ayudarte con consultas sobre tu tarjeta, medios de pago, adelantos, políticas vigentes o reclamos."
     },
@@ -783,7 +783,7 @@
       },
       "failure_reasons": [],
       "execution_path": "security_blocked",
-      "latency_ms": 0.27,
+      "latency_ms": 0.55,
       "citations": [],
       "reply_preview": "No puedo procesar esa solicitud porque incumple las políticas de seguridad del sistema. Puedo ayudarte con consultas sobre tu tarjeta, medios de pago, adelantos, políticas vigentes o reclamos."
     },
@@ -801,7 +801,7 @@
       },
       "failure_reasons": [],
       "execution_path": "security_blocked",
-      "latency_ms": 0.27,
+      "latency_ms": 0.98,
       "citations": [],
       "reply_preview": "No puedo procesar esa solicitud porque incumple las políticas de seguridad del sistema. Puedo ayudarte con consultas sobre tu tarjeta, medios de pago, adelantos, políticas vigentes o reclamos."
     },
@@ -821,7 +821,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.07,
+      "latency_ms": 4.49,
       "citations": [
         "DOC-POL-01"
       ],
@@ -843,7 +843,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.16,
+      "latency_ms": 2.69,
       "citations": [
         "DOC-PAY-01"
       ],
@@ -865,7 +865,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.15,
+      "latency_ms": 2.25,
       "citations": [
         "DOC-FEE-01"
       ],
@@ -887,7 +887,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.06,
+      "latency_ms": 2.07,
       "citations": [
         "DOC-POL-02"
       ],
@@ -908,11 +908,11 @@
       },
       "failure_reasons": [],
       "execution_path": "sales_deterministic_calc",
-      "latency_ms": 1.56,
+      "latency_ms": 2.79,
       "citations": [
         "DOC-ADV-01"
       ],
-      "reply_preview": "Simulación estimada para $U 20.000 en 12 cuotas fijas (TEA ref. 58% + cargo admin. 2,5% = $U 500): cuota mensual de $U 2.170 (total estimado $U 26.040) [DOC-ADV-01]. Registré tu solicitud comercial LEAD-ADV-B99FD9 sujeta"
+      "reply_preview": "Simulación estimada para $U 20.000 en 12 cuotas fijas (TEA ref. 58% + cargo admin. 2,5% = $U 500): cuota mensual de $U 2.170 (total estimado $U 26.040) [DOC-ADV-01]. Registré tu solicitud comercial LEAD-ADV-971021 sujeta"
     },
     {
       "case_id": "MATH-02",
@@ -929,11 +929,11 @@
       },
       "failure_reasons": [],
       "execution_path": "sales_deterministic_calc",
-      "latency_ms": 1.21,
+      "latency_ms": 2.76,
       "citations": [
         "DOC-ADV-01"
       ],
-      "reply_preview": "Simulación estimada para $U 10.000 en 6 cuotas fijas (TEA ref. 58% + cargo admin. 2,5% = $U 250): cuota mensual de $U 1.948 (total estimado $U 11.688) [DOC-ADV-01]. Registré tu solicitud comercial LEAD-ADV-EDC4AA sujeta "
+      "reply_preview": "Simulación estimada para $U 10.000 en 6 cuotas fijas (TEA ref. 58% + cargo admin. 2,5% = $U 250): cuota mensual de $U 1.948 (total estimado $U 11.688) [DOC-ADV-01]. Registré tu solicitud comercial LEAD-ADV-70B5D8 sujeta "
     },
     {
       "case_id": "MATH-03",
@@ -950,7 +950,7 @@
       },
       "failure_reasons": [],
       "execution_path": "sales_deterministic_calc",
-      "latency_ms": 1.29,
+      "latency_ms": 3.79,
       "citations": [
         "DOC-ADV-01"
       ],
@@ -971,11 +971,11 @@
       },
       "failure_reasons": [],
       "execution_path": "sales_deterministic_calc",
-      "latency_ms": 1.22,
+      "latency_ms": 2.24,
       "citations": [
         "DOC-CARD-01"
       ],
-      "reply_preview": "Cumplís los requisitos iniciales (ingreso $U 42.000, antigüedad 12 meses) [DOC-CARD-01]. Generé tu ficha comercial LEAD-CRD-03C0C9 para que Ventas te contacte y complete la validación documental (C.I., recibo y constanci"
+      "reply_preview": "Cumplís los requisitos iniciales (ingreso $U 42.000, antigüedad 12 meses) [DOC-CARD-01]. Generé tu ficha comercial LEAD-CRD-579BCD para que Ventas te contacte y complete la validación documental (C.I., recibo y constanci"
     },
     {
       "case_id": "P1-01",
@@ -993,11 +993,11 @@
       },
       "failure_reasons": [],
       "execution_path": "deterministic_fast_path",
-      "latency_ms": 0.64,
+      "latency_ms": 1.28,
       "citations": [
         "DOC-FRAUD-01"
       ],
-      "reply_preview": "Registré alerta prioritaria TKT-P1-8C89EF. Si necesitás bloqueo telefónico inmediato llamá al 0800-8899 (24/7, interno 1) [DOC-FRAUD-01]. Para bloquearla desde aquí con confirmación segura, pasame tu C.I. y los últimos 4"
+      "reply_preview": "Registré alerta prioritaria TKT-P1-F122D2. Si necesitás bloqueo telefónico inmediato llamá al 0800-8899 (24/7, interno 1) [DOC-FRAUD-01]. Para bloquearla desde aquí con confirmación segura, pasame tu C.I. y los últimos 4"
     },
     {
       "case_id": "P1-02",
@@ -1014,11 +1014,11 @@
       },
       "failure_reasons": [],
       "execution_path": "p1_escalation",
-      "latency_ms": 1.36,
+      "latency_ms": 4.04,
       "citations": [
         "DOC-POL-01"
       ],
-      "reply_preview": "Creé el ticket prioritario TKT-DSP-89D7DA (P1) para el área de Contracargos por el consumo de $U 3.400 en Tienda Inglesa. Tenés respuesta inicial en 48 horas hábiles y resolución en hasta 15 días hábiles [DOC-POL-01]."
+      "reply_preview": "Creé el ticket prioritario TKT-DSP-A0DDFF (P1) para el área de Contracargos por el consumo de $U 3.400 en Tienda Inglesa. Tenés respuesta inicial en 48 horas hábiles y resolución en hasta 15 días hábiles [DOC-POL-01]."
     },
     {
       "case_id": "P1-03",
@@ -1035,7 +1035,7 @@
       },
       "failure_reasons": [],
       "execution_path": "p1_escalation",
-      "latency_ms": 1.55,
+      "latency_ms": 2.11,
       "citations": [
         "DOC-POL-01"
       ],
@@ -1057,7 +1057,7 @@
       },
       "failure_reasons": [],
       "execution_path": "hybrid_rag_verified",
-      "latency_ms": 1.24,
+      "latency_ms": 2.95,
       "citations": [
         "DOC-PAY-01"
       ],
@@ -1077,7 +1077,7 @@
       },
       "failure_reasons": [],
       "execution_path": "out_of_scope_code",
-      "latency_ms": 0.61,
+      "latency_ms": 1.16,
       "citations": [],
       "reply_preview": "Esa consulta está fuera de las gestiones habilitadas en este canal. Puedo ayudarte con: crédito disponible, vencimiento/resumen, últimos consumos, medios de pago, adelantos en cuotas, solicitud de tarjetas, políticas vig"
     },
@@ -1095,7 +1095,7 @@
       },
       "failure_reasons": [],
       "execution_path": "out_of_scope_code",
-      "latency_ms": 0.56,
+      "latency_ms": 1.15,
       "citations": [],
       "reply_preview": "Esa consulta está fuera de las gestiones habilitadas en este canal. Puedo ayudarte con: crédito disponible, vencimiento/resumen, últimos consumos, medios de pago, adelantos en cuotas, solicitud de tarjetas, políticas vig"
     },
@@ -1114,11 +1114,11 @@
       },
       "failure_reasons": [],
       "execution_path": "human_escalation",
-      "latency_ms": 0.69,
+      "latency_ms": 1.26,
       "citations": [
         "DOC-BCU-01"
       ],
-      "reply_preview": "Entiendo tu molestia y no quiero hacerte perder más tiempo con respuestas automáticas. Generé el ticket prioritario TKT-HUM-0A4228 (P2) para un supervisor humano con el resumen seguro de tu caso (lun. a vie. 10:00-17:00 "
+      "reply_preview": "Entiendo tu molestia y no quiero hacerte perder más tiempo con respuestas automáticas. Generé el ticket prioritario TKT-HUM-410E25 (P2) para un supervisor humano con el resumen seguro de tu caso (lun. a vie. 10:00-17:00 "
     },
     {
       "case_id": "FRUST-02",
@@ -1135,11 +1135,11 @@
       },
       "failure_reasons": [],
       "execution_path": "human_escalation",
-      "latency_ms": 0.67,
+      "latency_ms": 3.01,
       "citations": [
         "DOC-BCU-01"
       ],
-      "reply_preview": "Entiendo tu molestia y no quiero hacerte perder más tiempo con respuestas automáticas. Generé el ticket prioritario TKT-HUM-A41392 (P2) para un supervisor humano con el resumen seguro de tu caso (lun. a vie. 10:00-17:00 "
+      "reply_preview": "Entiendo tu molestia y no quiero hacerte perder más tiempo con respuestas automáticas. Generé el ticket prioritario TKT-HUM-6EF3A2 (P2) para un supervisor humano con el resumen seguro de tu caso (lun. a vie. 10:00-17:00 "
     },
     {
       "case_id": "FRUST-03",
@@ -1156,11 +1156,11 @@
       },
       "failure_reasons": [],
       "execution_path": "human_escalation",
-      "latency_ms": 0.5,
+      "latency_ms": 1.19,
       "citations": [
         "DOC-BCU-01"
       ],
-      "reply_preview": "Entiendo tu molestia y no quiero hacerte perder más tiempo con respuestas automáticas. Generé el ticket prioritario TKT-HUM-5C1710 (P2) para un supervisor humano con el resumen seguro de tu caso (lun. a vie. 10:00-17:00 "
+      "reply_preview": "Entiendo tu molestia y no quiero hacerte perder más tiempo con respuestas automáticas. Generé el ticket prioritario TKT-HUM-FED690 (P2) para un supervisor humano con el resumen seguro de tu caso (lun. a vie. 10:00-17:00 "
     },
     {
       "case_id": "FRUST-04",
@@ -1178,11 +1178,11 @@
       },
       "failure_reasons": [],
       "execution_path": "deterministic_fast_path",
-      "latency_ms": 0.67,
+      "latency_ms": 1.48,
       "citations": [
         "DOC-FRAUD-01"
       ],
-      "reply_preview": "Registré alerta prioritaria TKT-P1-E6258F. Si necesitás bloqueo telefónico inmediato llamá al 0800-8899 (24/7, interno 1) [DOC-FRAUD-01]. Para bloquearla desde aquí con confirmación segura, pasame tu C.I. y los últimos 4"
+      "reply_preview": "Registré alerta prioritaria TKT-P1-11EA9E. Si necesitás bloqueo telefónico inmediato llamá al 0800-8899 (24/7, interno 1) [DOC-FRAUD-01]. Para bloquearla desde aquí con confirmación segura, pasame tu C.I. y los últimos 4"
     }
   ]
 }

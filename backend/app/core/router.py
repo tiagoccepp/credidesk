@@ -1,11 +1,11 @@
-"""Hybrid 10-intent router: FSM continuation -> deterministic fast-path -> LiteLLM structured."""
+"""Hybrid 11-intent router: FSM continuation -> deterministic fast-path -> structured model."""
 
 from __future__ import annotations
 
 import re
 import unicodedata
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from backend.app.core.litellm_client import LiteLLMClient, LLMUsage
 from backend.app.core.memory import SessionRecord
@@ -463,7 +463,7 @@ class IntentRouter:
                     merged_slots["installments"] = llm_out.installments
                 if llm_out.merchant and "merchant" not in merged_slots:
                     merged_slots["merchant"] = llm_out.merchant
-                route_src = (
+                route_src: Literal["gemini_decision_1", "litellm_structured"] = (
                     "gemini_decision_1"
                     if (llm_usage.model or "").startswith("gemini-decision")
                     else "litellm_structured"

@@ -79,7 +79,9 @@ class BudgetGuard:
             (ip_h, day_ago),
         )
         calls, usd = self._get_daily_usage()
-        return int(r10["n"]), int(rday["n"]), calls, usd
+        n10 = int(r10["n"]) if r10 is not None else 0
+        nday = int(rday["n"]) if rday is not None else 0
+        return n10, nday, calls, usd
 
     def check_and_record_ip(self, client_ip: str, *, record_hit: bool = True) -> BudgetDecision:
         now = self.clock()
