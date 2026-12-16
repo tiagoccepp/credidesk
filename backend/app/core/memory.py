@@ -400,7 +400,9 @@ class MemoryManager:
         tokens_used = estimate_tokens(state_str)
 
         candidates = session.turns[-MAX_WINDOW_TURNS:]
-        older_turns = session.turns[:-MAX_WINDOW_TURNS] if len(session.turns) > MAX_WINDOW_TURNS else []
+        older_turns = (
+            session.turns[:-MAX_WINDOW_TURNS] if len(session.turns) > MAX_WINDOW_TURNS else []
+        )
         dropped = len(older_turns)
 
         summary_budget = max(48, int(budget * 0.25))

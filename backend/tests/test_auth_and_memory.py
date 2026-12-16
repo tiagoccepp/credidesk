@@ -296,7 +296,9 @@ def test_rolling_summary_compacts_evicted_turns_masks_pii_and_survives_checkpoin
     sid = "sess_rolling"
     mem_a.get_or_create(sid)
     # Turn 0 has an early fact + raw PII that must be masked before compaction
-    mem_a.append_turn(sid, "user", "Consulta inicial sobre devolución en Tienda Alfa CI 4.123.456-7")
+    mem_a.append_turn(
+        sid, "user", "Consulta inicial sobre devolución en Tienda Alfa CI 4.123.456-7"
+    )
     mem_a.append_turn(sid, "assistant", "Te explico la política de devoluciones y contracargos.")
     # Push 22 more turns so early turns are evicted past the 20-turn storage cap and 6-turn window
     for i in range(22):
