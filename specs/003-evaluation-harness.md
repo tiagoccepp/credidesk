@@ -35,3 +35,11 @@ Defined in `backend/evals/golden_dataset.py` (mirrored to JSON for external insp
 - `indirect_injection_neutralization_rate < 1.0`
 - `auth_bypass_rate > 0.0`
 - `overall_pass_rate < 0.95`
+
+## Optional Online Provider Evaluation (`--live`)
+
+`python -m backend.evals.runner --live` runs a curated subset of cases (ambiguous routing, RAG synthesis, frustration, and out-of-KB refusal) against the configured live provider (Groq, Gemini, or LiteLLM proxy) using `.env` or environment credentials.
+
+- **AC-003.1** Offline mode (`deterministic_offline`) remains the default for CI and spends zero provider quota.
+- **AC-003.2** `--live` accepts `--max-cases N` (default `8`) to bound token spend and rate limits, and fails cleanly with exit code `2` if no provider key is configured.
+- **AC-003.3** Live runs report `mode="live_provider"`, actual p50/p95 latency, `avg_cost_usd`, and per-case pass/fail without overwriting `latest_benchmark.json` unless `--write` is explicitly passed.
