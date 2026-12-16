@@ -124,6 +124,7 @@ class MemoryTrace(BaseModel):
     turns_dropped: int = Field(ge=0)
     context_tokens_used: int = Field(ge=0)
     context_token_budget: int = Field(gt=0)
+    rolling_summary_tokens: int = Field(default=0, ge=0)
     pinned_slots: dict[str, Any] = Field(default_factory=dict)
     checkpoint_hydrated: bool = False
 

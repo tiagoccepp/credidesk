@@ -24,6 +24,30 @@ def estimate_tokens(text: str) -> int:
     return max(1, math.ceil(len(text) / 3.8))
 
 
+def compact_turns_into_summary(
+    existing_summary: str,
+    evicted_turns: list[dict[str, str]],
+    *,
+    max_tokens: int,
+) -> str:
+    """Deterministically compact evicted turns into a bounded, PII-masked rolling summary."""
+    lines: list[str] = [ln.strip() for ln in existing_summary.splitlines() if ln.strip()]
+    for turn in evicted_turns:
+        role_tag = "Cliente" if turn.get("role") == "user" else "Agente"
+        masked = mask_pii(str(turn.get("content", ""))).masked_text
+        cleaned = " ".join(masked.split())[:100]
+        if not cleaned:
+            continue
+        entry = f"- {role_tag}: {cleaned}"
+        if not lines or lines[-1] != entry:
+            lines.append(entry)
+
+    # Keep the newest summary lines within max_tokens.
+    while lines and estimate_tokens("\n".join(lines)) > max_tokens:
+        lines.pop(0)
+    return "\n".join(lines)
+
+
 @dataclass
 class SessionRecord:
     session_id: str
@@ -33,6 +57,7 @@ class SessionRecord:
     auth_expires_at: float
     pinned_slots: dict[str, Any] = field(default_factory=dict)
     turns: list[dict[str, str]] = field(default_factory=list)
+    rolling_summary: str = ""
     created_at: float = 0.0
     last_activity_at: float = 0.0
     auth_verified: bool = False
@@ -42,6 +67,8 @@ class SessionRecord:
 class AssembledContext:
     pinned_slots: dict[str, Any]
     recent_turns: list[dict[str, str]]
+    rolling_summary: str
+    rolling_summary_tokens: int
     turns_in_window: int
     turns_dropped: int
     tokens_used: int
@@ -88,8 +115,9 @@ class MemoryManager:
                 """
                 INSERT INTO sessions (
                     session_id, fsm_state, pending_intent, verified_customer_id,
-                    auth_expires_at, pinned_slots_json, turns_json, created_at, last_activity_at
-                ) VALUES (?, 'IDLE', NULL, NULL, 0, '{}', '[]', ?, ?)
+                    auth_expires_at, pinned_slots_json, turns_json, rolling_summary,
+                    created_at, last_activity_at
+                ) VALUES (?, 'IDLE', NULL, NULL, 0, '{}', '[]', '', ?, ?)
                 """,
                 (session_id, now, now),
             )
@@ -101,6 +129,7 @@ class MemoryManager:
                 auth_expires_at=0.0,
                 pinned_slots={},
                 turns=[],
+                rolling_summary="",
                 created_at=now,
                 last_activity_at=now,
                 auth_verified=False,
@@ -134,6 +163,7 @@ class MemoryManager:
             auth_expires_at=auth_expires_at,
             pinned_slots=json.loads(row["pinned_slots_json"]),
             turns=json.loads(row["turns_json"]),
+            rolling_summary=str(row["rolling_summary"] or ""),
             created_at=float(row["created_at"]),
             last_activity_at=float(row["last_activity_at"]),
             auth_verified=auth_verified,
@@ -171,6 +201,7 @@ class MemoryManager:
             "auth_expires_at": session.auth_expires_at,
             "pinned_slots": session.pinned_slots,
             "turns": session.turns[-10:],
+            "rolling_summary": session.rolling_summary[:1200],
             "created_at": session.created_at,
             "last_activity_at": session.last_activity_at,
             "auth_challenge": challenge_payload,
@@ -232,12 +263,16 @@ class MemoryManager:
         if not isinstance(pinned_slots, dict):
             pinned_slots = {}
 
+        raw_summary = str(data.get("rolling_summary", "") or "")
+        safe_summary = mask_pii(raw_summary).masked_text[:1200] if raw_summary else ""
+
         self.db.execute_write(
             """
             INSERT OR REPLACE INTO sessions (
                 session_id, fsm_state, pending_intent, verified_customer_id,
-                auth_expires_at, pinned_slots_json, turns_json, created_at, last_activity_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                auth_expires_at, pinned_slots_json, turns_json, rolling_summary,
+                created_at, last_activity_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 session_id,
@@ -247,6 +282,7 @@ class MemoryManager:
                 auth_expires_at,
                 json.dumps(pinned_slots, ensure_ascii=False),
                 json.dumps(safe_turns, ensure_ascii=False),
+                safe_summary,
                 created_at,
                 last_activity_at,
             ),
@@ -280,12 +316,20 @@ class MemoryManager:
         sanitized = mask_pii(content).masked_text
         turns = list(session.turns)
         turns.append({"role": role, "content": sanitized[:600]})
-        # Bound persisted history to prevent unbounded storage growth.
-        turns = turns[-20:]
+        rolling_summary = session.rolling_summary
+        # Compact turns evicted past the 20-turn storage bound into the rolling summary.
+        if len(turns) > 20:
+            evicted = turns[:-20]
+            turns = turns[-20:]
+            summary_budget = max(48, int(self.settings.context_token_budget * 0.25))
+            rolling_summary = compact_turns_into_summary(
+                rolling_summary, evicted, max_tokens=summary_budget
+            )
         now = self.clock()
         self.db.execute_write(
-            "UPDATE sessions SET turns_json = ?, last_activity_at = ? WHERE session_id = ?",
-            (json.dumps(turns, ensure_ascii=False), now, session_id),
+            "UPDATE sessions SET turns_json = ?, rolling_summary = ?, last_activity_at = ? "
+            "WHERE session_id = ?",
+            (json.dumps(turns, ensure_ascii=False), rolling_summary, now, session_id),
         )
 
     def update_state(
@@ -356,28 +400,61 @@ class MemoryManager:
         tokens_used = estimate_tokens(state_str)
 
         candidates = session.turns[-MAX_WINDOW_TURNS:]
-        dropped = max(0, len(session.turns) - len(candidates))
+        older_turns = session.turns[:-MAX_WINDOW_TURNS] if len(session.turns) > MAX_WINDOW_TURNS else []
+        dropped = len(older_turns)
+
+        summary_budget = max(48, int(budget * 0.25))
+        effective_summary = session.rolling_summary
+        if older_turns:
+            effective_summary = compact_turns_into_summary(
+                effective_summary, older_turns, max_tokens=summary_budget
+            )
+
+        summary_tokens = estimate_tokens(effective_summary) if effective_summary else 0
+        if summary_tokens > 0 and tokens_used + summary_tokens <= budget:
+            tokens_used += summary_tokens
+        else:
+            effective_summary = ""
+            summary_tokens = 0
 
         selected: list[dict[str, str]] = []
+        overflow_turns: list[dict[str, str]] = []
         for turn in reversed(candidates):
             t_cost = estimate_tokens(f"{turn['role']}: {turn['content']}")
             if tokens_used + t_cost > budget:
                 dropped += 1
+                overflow_turns.append(turn)
                 continue
             selected.append(turn)
             tokens_used += t_cost
 
         selected.reverse()
-        rendered_summary = state_str
+        if overflow_turns and summary_tokens == 0:
+            overflow_turns.reverse()
+            rem = max(0, budget - tokens_used)
+            cap = min(summary_budget, rem)
+            if cap >= 24:
+                effective_summary = compact_turns_into_summary(
+                    session.rolling_summary, overflow_turns, max_tokens=cap
+                )
+                summary_tokens = estimate_tokens(effective_summary) if effective_summary else 0
+                tokens_used += summary_tokens
+
+        sections = [state_str]
+        if effective_summary:
+            sections.append(f"Resumen previo (compactado):\n{effective_summary}")
         if selected:
             history_lines = "\n".join(
                 f"{t['role']}: {t['content'][:220]}" for t in selected
             )
-            rendered_summary = f"{state_str}\nRecent conversation (redacted):\n{history_lines}"
+            sections.append(f"Recent conversation (redacted):\n{history_lines}")
+        rendered_summary = "\n".join(sections)
 
         return AssembledContext(
             pinned_slots=dict(session.pinned_slots),
             recent_turns=selected,
+            rolling_summary=effective_summary,
+            rolling_summary_tokens=summary_tokens,
             turns_in_window=len(selected),
             turns_dropped=dropped,
             tokens_used=tokens_used,
@@ -420,6 +497,7 @@ class MemoryManager:
             turns_dropped=assembled.turns_dropped,
             context_tokens_used=assembled.tokens_used,
             context_token_budget=assembled.token_budget,
+            rolling_summary_tokens=assembled.rolling_summary_tokens,
             pinned_slots=assembled.pinned_slots,
             checkpoint_hydrated=checkpoint_hydrated,
         )

@@ -74,6 +74,7 @@ class Database:
                     auth_expires_at REAL NOT NULL DEFAULT 0,
                     pinned_slots_json TEXT NOT NULL DEFAULT '{}',
                     turns_json TEXT NOT NULL DEFAULT '[]',
+                    rolling_summary TEXT NOT NULL DEFAULT '',
                     created_at REAL NOT NULL,
                     last_activity_at REAL NOT NULL
                 );
@@ -150,6 +151,14 @@ class Database:
                 );
                 """
             )
+            cols = {
+                row["name"]
+                for row in self.conn.execute("PRAGMA table_info(sessions)").fetchall()
+            }
+            if "rolling_summary" not in cols:
+                self.conn.execute(
+                    "ALTER TABLE sessions ADD COLUMN rolling_summary TEXT NOT NULL DEFAULT ''"
+                )
             self.conn.commit()
 
     def _seed_demo_data(self) -> None:
