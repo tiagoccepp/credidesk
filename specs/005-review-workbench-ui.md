@@ -1,0 +1,23 @@
+# Spec 005: Review workbench UI
+
+Status: accepted
+Verification: `cd frontend && npm run build` (type check), manual check at 1440 px and 390 px
+
+## Problem
+
+A reviewer decides in seconds whether the system is trustworthy. A transcript alone does not show routing, evidence or cost.
+
+## Requirements
+
+- **AC-005.1** One vertical flow on mobile (390 px) with no horizontal scroll. Chat and trace are side by side on desktop.
+- **AC-005.2** Each reply shows its execution path, latency and whether a model was consulted.
+- **AC-005.3** An inspector shows the router decision, cited sources, structured artifact (ticket, lead, account read), security verdicts, memory state and budget for the selected turn.
+- **AC-005.4** Quick scenarios cover the main flows and the attack cases (direct and indirect injection) without typing.
+- **AC-005.5** An evaluation tab shows the golden dataset results and the comparison with the unprotected baseline.
+- **AC-005.6** The user can start a new conversation, switch between recent ones and delete one. Threads persist in the browser.
+- **AC-005.7** Text contrast is at least 4.5:1, touch targets at least 44 px, and motion respects `prefers-reduced-motion`.
+- **AC-005.8** The interface never names the model vendor or the proxy in the header.
+
+## Non-goals
+
+Authentication of the reviewer, analytics, theming.
