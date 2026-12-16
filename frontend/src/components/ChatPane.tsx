@@ -1,0 +1,340 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  KeyRound,
+  Lock,
+  Send,
+  ShieldAlert,
+  UserCheck,
+} from "lucide-react";
+import type { ChatResponse, IntentsPayload } from "../types/api";
+
+export interface ChatTurn {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  response?: ChatResponse;
+}
+
+interface ChatPaneProps {
+  turns: ChatTurn[];
+  latestResponse: ChatResponse | null;
+  demoCustomer: IntentsPayload["demo_customer"] | null;
+  loading: boolean;
+  error: string | null;
+  onSend: (message: string) => void;
+  onSelectTurn: (resp: ChatResponse) => void;
+  selectedResponseId: string | null;
+}
+
+const PATH_LABEL: Record<string, { text: string; tone: string }> = {
+  deterministic_fast_path: {
+    text: "Urgencia P1 · Sin IA",
+    tone: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+  },
+  security_blocked: {
+    text: "Bloqueado por Firewall",
+    tone: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+  },
+  auth_gate: {
+    text: "Auth OTP Requerido",
+    tone: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+  },
+  authorized_db_read: {
+    text: "Consulta Autorizada (DB)",
+    tone: "border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D]",
+  },
+  hybrid_rag_verified: {
+    text: "RAG Verificado",
+    tone: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]",
+  },
+  sales_deterministic_calc: {
+    text: "Ventas · Cálculo Exacto",
+    tone: "border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D]",
+  },
+  p1_escalation: {
+    text: "Ticket P1 Escalado",
+    tone: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+  },
+  human_escalation: {
+    text: "Derivado a Humano",
+    tone: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+  },
+  conversation_memory: {
+    text: "Memoria y Contexto",
+    tone: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]",
+  },
+  out_of_scope_code: {
+    text: "Fuera de Alcance · Código ($0)",
+    tone: "border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]",
+  },
+  deterministic_fallback: {
+    text: "Respuesta Directa",
+    tone: "border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]",
+  },
+};
+
+export function ChatPane({
+  turns,
+  latestResponse,
+  demoCustomer,
+  loading,
+  error,
+  onSend,
+  onSelectTurn,
+  selectedResponseId,
+}: ChatPaneProps) {
+  const [draft, setDraft] = useState("");
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [turns.length, loading]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = draft.trim();
+    if (!cleaned || loading) return;
+    setDraft("");
+    onSend(cleaned);
+  };
+
+  const showAuthHelper =
+    latestResponse?.memory.fsm_state === "AUTH_CHALLENGE" &&
+    !latestResponse.demo_otp_hint;
+  const otpHint = latestResponse?.demo_otp_hint ?? null;
+  const hitlConfirm = latestResponse?.requires_confirmation ?? null;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-white">
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {turns.length === 0 && (
+          <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <h2 className="text-sm font-semibold text-[#0F172A]">
+              Qué resuelve esta demo (Atención al Cliente y Ventas · $U)
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#475569]">
+              Tocá cualquiera de los escenarios rápidos arriba: automatiza consultas
+              frecuentes y cotizaciones exactas en milisegundos, exige verificación OTP
+              antes de leer saldos, bloquea inyecciones o alucinaciones y deriva a un
+              humano cuando falta documentación oficial o detecta enojo del cliente.
+            </p>
+            {demoCustomer && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#334155]">
+                <UserCheck className="h-4 w-4 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+                <span>
+                  Titular demo: <strong className="text-[#0F172A]">{demoCustomer.name}</strong>
+                </span>
+                <span className="font-mono text-[#0F172A]">
+                  CI {demoCustomer.ci} · *{demoCustomer.card_last4}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {turns.map((turn) => {
+          if (turn.role === "user") {
+            return (
+              <div key={turn.id} className="flex justify-end">
+                <div className="max-w-[85%] rounded-xl rounded-br-sm bg-[#0F172A] px-3.5 py-2.5 text-sm leading-relaxed text-white">
+                  {turn.text}
+                </div>
+              </div>
+            );
+          }
+
+          const resp = turn.response;
+          const badge = resp ? PATH_LABEL[resp.execution_path] : null;
+          const isSelected = resp && selectedResponseId === turn.id;
+
+          return (
+            <div key={turn.id} className="flex justify-start">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => resp && onSelectTurn(resp)}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && resp) {
+                    e.preventDefault();
+                    onSelectTurn(resp);
+                  }
+                }}
+                className={`max-w-[92%] cursor-pointer rounded-xl rounded-bl-sm border px-3.5 py-3 text-left transition-colors ${
+                  isSelected
+                    ? "border-[#1D4ED8] bg-[#F8FAFC]"
+                    : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1]"
+                }`}
+              >
+                {resp && badge && (
+                  <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${badge.tone}`}
+                    >
+                      {badge.text}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#475569]">
+                      {resp.router.intent}
+                    </span>
+                    <span className="ml-auto font-mono text-[11px] text-[#64748B]">
+                      {resp.total_latency_ms.toFixed(1)} ms
+                    </span>
+                  </div>
+                )}
+
+                <p className="whitespace-pre-line text-sm leading-relaxed text-[#0F172A]">
+                  {turn.text}
+                </p>
+
+                {resp && resp.citations.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {resp.citations.map((cid) => (
+                      <span
+                        key={cid}
+                        className="rounded border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#1D4ED8]"
+                      >
+                        {cid}
+                      </span>
+                    ))}
+                    {resp.security.indirect_injection_neutralized && (
+                      <span className="inline-flex items-center gap-1 rounded border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#B45309]">
+                        <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                        Inyección indirecta neutralizada
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {loading && (
+          <div className="flex justify-start">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#475569]">
+              Ejecutando pipeline de seguridad y ruteo...
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]"
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Contextual 1-click helpers for OTP auth and HITL mutations */}
+        {!loading && showAuthHelper && demoCustomer && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-xs text-[#92400E]">
+            <div className="flex items-center gap-2">
+              <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                Paso 1/2 de verificación: enviá CI y últimos 4 dígitos del titular demo.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onSend(
+                  `CI ${demoCustomer.ci} últimos 4: ${demoCustomer.card_last4}`,
+                )
+              }
+              className="min-h-[34px] cursor-pointer rounded-md bg-[#0F172A] px-3 text-xs font-medium text-white hover:bg-[#1E293B]"
+            >
+              Enviar CI + *{demoCustomer.card_last4}
+            </button>
+          </div>
+        )}
+
+        {!loading && otpHint && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-xs text-[#92400E]">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                OTP simulado generado (hash en SQLite):{" "}
+                <strong className="font-mono text-sm text-[#0F172A]">{otpHint}</strong>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSend(otpHint)}
+              className="min-h-[34px] cursor-pointer rounded-md bg-[#1D4ED8] px-3 text-xs font-medium text-white hover:bg-[#1E40AF]"
+            >
+              Confirmar OTP {otpHint}
+            </button>
+          </div>
+        )}
+
+        {!loading &&
+          hitlConfirm &&
+          latestResponse?.memory.fsm_state === "CARD_FREEZE_CONFIRM" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-xs text-[#991B1B]">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Confirmación humana (HITL) obligatoria antes de mutar estado de tarjeta.
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onSend(hitlConfirm.confirm_phrase)}
+                  className="min-h-[34px] cursor-pointer rounded-md bg-[#B91C1C] px-3 text-xs font-medium text-white hover:bg-[#991B1B]"
+                >
+                  {hitlConfirm.label}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSend("cancelar")}
+                  className="min-h-[34px] cursor-pointer rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+
+        <div ref={endRef} />
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        className="border-t border-[#E2E8F0] bg-[#F8FAFC] p-3"
+      >
+        <div className="flex items-end gap-2">
+          <div className="flex-1">
+            <label htmlFor="chat-input" className="sr-only">
+              Mensaje del cliente
+            </label>
+            <input
+              id="chat-input"
+              type="text"
+              value={draft}
+              maxLength={600}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Escribí una consulta (ej. disponible, devolución, adelanto, reclamo)..."
+              className="min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#1D4ED8] focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading || !draft.trim()}
+            aria-label="Enviar mensaje"
+            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Enviar</span>
+          </button>
+        </div>
+        <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#64748B]">
+          <span>Datos personales enmascarados antes de guardar contexto o consultar modelos.</span>
+          <span className="font-mono">{draft.length}/600</span>
+        </div>
+      </form>
+    </div>
+  );
+}
