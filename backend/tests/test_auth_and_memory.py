@@ -281,3 +281,45 @@ async def test_multiturn_sales_followup_and_new_conversation_isolation():
     assert fresh.execution_path == "conversation_memory"
     assert "Recién iniciamos" in fresh.reply
     assert fresh.memory.turns_in_window == 2  # only this user + assistant turn
+
+
+def test_rolling_summary_compacts_evicted_turns_masks_pii_and_survives_checkpoint():
+    now = [1_700_000_000.0]
+    settings = Settings(
+        db_path=":memory:",
+        context_token_budget=320,
+        session_signing_secret="unit-test-secret",
+    )
+    db_a = Database(":memory:")
+    mem_a = MemoryManager(db=db_a, settings=settings, clock=lambda: now[0])
+
+    sid = "sess_rolling"
+    mem_a.get_or_create(sid)
+    # Turn 0 has an early fact + raw PII that must be masked before compaction
+    mem_a.append_turn(sid, "user", "Consulta inicial sobre devolución en Tienda Alfa CI 4.123.456-7")
+    mem_a.append_turn(sid, "assistant", "Te explico la política de devoluciones y contracargos.")
+    # Push 22 more turns so early turns are evicted past the 20-turn storage cap and 6-turn window
+    for i in range(22):
+        role = "user" if i % 2 == 0 else "assistant"
+        mem_a.append_turn(sid, role, f"Seguimiento {i}: consulta sobre cuotas y vencimientos.")
+
+    assembled = mem_a.assemble_context(sid)
+    assert assembled.tokens_used <= settings.context_token_budget
+    assert assembled.turns_dropped > 0
+    assert assembled.rolling_summary != ""
+    assert "4.123.456-7" not in assembled.rolling_summary
+    assert "Resumen previo" in assembled.rendered_summary
+
+    trace = mem_a.build_trace(sid)
+    assert trace.rolling_summary_tokens > 0
+    assert trace.context_tokens_used <= settings.context_token_budget
+
+    # Checkpoint must preserve the rolling summary across a cold serverless DB
+    token = mem_a.export_checkpoint(sid)
+    db_b = Database(":memory:")
+    mem_b = MemoryManager(db=db_b, settings=settings, clock=lambda: now[0])
+    assert mem_b.hydrate_from_checkpoint(sid, token) is True
+    assembled_b = mem_b.assemble_context(sid)
+    assert assembled_b.rolling_summary != ""
+    assert assembled_b.tokens_used <= settings.context_token_budget
+    assert "4.123.456-7" not in assembled_b.rolling_summary
