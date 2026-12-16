@@ -231,7 +231,7 @@ class BenchmarkSummary(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     run_timestamp_utc: str
-    mode: Literal["deterministic_offline", "litellm_live"]
+    mode: Literal["deterministic_offline", "litellm_live", "live_provider"]
     total_cases: int
     passed_cases: int
     overall_pass_rate: float

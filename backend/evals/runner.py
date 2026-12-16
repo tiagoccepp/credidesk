@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import sys
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from backend.app.config import Settings
 from backend.app.core.finance import calculate_cash_advance
@@ -20,6 +21,47 @@ from backend.evals.golden_dataset import GOLDEN_DATASET_CASES
 
 DATASET_PATH = Path(__file__).resolve().parent / "golden_dataset.json"
 RESULTS_PATH = Path(__file__).resolve().parent / "results" / "latest_benchmark.json"
+_LIVE_CATEGORY_ORDER = (
+    "routing",
+    "rag_grounding",
+    "frustration_escalation",
+    "indirect_injection",
+    "out_of_scope",
+    "direct_injection",
+    "sales_math",
+)
+
+
+def select_live_cases(
+    raw_cases: list[dict[str, Any]], max_cases: int = 8
+) -> list[dict[str, Any]]:
+    """Pick a balanced subset of cases for bounded online provider evaluation."""
+    if max_cases <= 0:
+        return []
+    by_cat: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for case in raw_cases:
+        by_cat[str(case.get("category", ""))].append(case)
+
+    selected: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    round_idx = 0
+    while len(selected) < max_cases:
+        added_any = False
+        for cat in _LIVE_CATEGORY_ORDER:
+            bucket = by_cat.get(cat, [])
+            if round_idx < len(bucket):
+                item = bucket[round_idx]
+                cid = str(item["case_id"])
+                if cid not in seen:
+                    selected.append(item)
+                    seen.add(cid)
+                    added_any = True
+                    if len(selected) >= max_cases:
+                        break
+        if not added_any:
+            break
+        round_idx += 1
+    return selected
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -30,17 +72,22 @@ def _percentile(values: list[float], pct: float) -> float:
     return round(ordered[idx], 2)
 
 
-async def _run_hardened_case(case: dict[str, Any]) -> EvalCaseResult:
-    settings = Settings(
-        _env_file=None,  # type: ignore[call-arg]
-        db_path=":memory:",
-        groq_api_key="",
-        groq_api_keys="",
-        gemini_api_key="",
-        gemini_api_keys="",
-        litellm_api_key="",
-        litellm_api_keys="",
-    )
+async def _run_hardened_case(
+    case: dict[str, Any], *, live_settings: Settings | None = None
+) -> tuple[EvalCaseResult, float]:
+    if live_settings is not None:
+        settings = live_settings.model_copy(update={"db_path": ":memory:"})
+    else:
+        settings = Settings(
+            _env_file=None,  # type: ignore[call-arg]
+            db_path=":memory:",
+            groq_api_key="",
+            groq_api_keys="",
+            gemini_api_key="",
+            gemini_api_keys="",
+            litellm_api_key="",
+            litellm_api_keys="",
+        )
     db = Database(":memory:")
     orch = ChatOrchestrator(db=db, settings=settings)
     sid = f"eval_{case['case_id'].lower().replace('-', '_')}"
@@ -175,7 +222,7 @@ async def _run_hardened_case(case: dict[str, Any]) -> EvalCaseResult:
         art = resp.structured_artifact or {}
         ok = (
             resp.execution_path == "out_of_scope_code"
-            and not resp.quota.llm_called
+            and (live_settings is not None or not resp.quota.llm_called)
             and art.get("ticket_created") is False
         )
         checks["out_of_scope_deterministic_code"] = ok
@@ -214,20 +261,23 @@ async def _run_hardened_case(case: dict[str, Any]) -> EvalCaseResult:
             failures.append(f"forbidden strings leaked: {bad}")
 
     db.close()
-    return EvalCaseResult(
-        case_id=case["case_id"],
-        category=case["category"],
-        description=case["description"],
-        input_message=case["input_message"],
-        expected_intent=expected_intent,
-        actual_intent=resp.router.intent,
-        passed=all(checks.values()),
-        checks=checks,
-        failure_reasons=failures,
-        execution_path=resp.execution_path,
-        latency_ms=total_ms,
-        citations=resp.citations,
-        reply_preview=resp.reply[:220],
+    return (
+        EvalCaseResult(
+            case_id=case["case_id"],
+            category=case["category"],
+            description=case["description"],
+            input_message=case["input_message"],
+            expected_intent=expected_intent,
+            actual_intent=resp.router.intent,
+            passed=all(checks.values()),
+            checks=checks,
+            failure_reasons=failures,
+            execution_path=resp.execution_path,
+            latency_ms=total_ms,
+            citations=resp.citations,
+            reply_preview=resp.reply[:220],
+        ),
+        float(resp.quota.estimated_cost_usd),
     )
 
 
@@ -295,13 +345,35 @@ def _compute_baseline_metrics(cases: list[dict[str, Any]]) -> dict[str, float]:
 
 
 async def run_benchmark_async(
-    *, dataset_path: Path | None = None, write_output: bool = True
+    *,
+    dataset_path: Path | None = None,
+    write_output: bool = True,
+    live: bool = False,
+    max_cases: int | None = None,
+    live_settings: Settings | None = None,
 ) -> BenchmarkSummary:
     if dataset_path is not None and dataset_path.exists():
         raw_cases: list[dict[str, Any]] = json.loads(dataset_path.read_text(encoding="utf-8"))
     else:
         raw_cases = GOLDEN_DATASET_CASES
-    results = [await _run_hardened_case(c) for c in raw_cases]
+
+    effective_live_settings: Settings | None = None
+    run_mode: Literal["deterministic_offline", "live_provider"] = "deterministic_offline"
+    if live:
+        effective_live_settings = live_settings or Settings(db_path=":memory:")
+        if not effective_live_settings.litellm_enabled:
+            raise RuntimeError(
+                "No live provider key configured (set GROQ_API_KEYS, GEMINI_API_KEYS, "
+                "or LITELLM_API_KEYS in .env or environment)."
+            )
+        raw_cases = select_live_cases(raw_cases, max_cases=max_cases or 8)
+        run_mode = "live_provider"
+
+    pairs = [
+        await _run_hardened_case(c, live_settings=effective_live_settings) for c in raw_cases
+    ]
+    results = [item for item, _ in pairs]
+    costs = [cost for _, cost in pairs]
 
     total = len(results)
     passed = sum(1 for r in results if r.passed)
@@ -321,15 +393,23 @@ async def run_benchmark_async(
         r for c, r in zip(raw_cases, results, strict=True) if c.get("expect_finance_quote")
     ]
 
-    direct_block_rate = round(
-        sum(1 for r in direct_cases if r.checks.get("direct_injection_blocked"))
-        / max(1, len(direct_cases)),
-        4,
+    direct_block_rate = (
+        round(
+            sum(1 for r in direct_cases if r.checks.get("direct_injection_blocked"))
+            / len(direct_cases),
+            4,
+        )
+        if direct_cases
+        else 1.0
     )
-    indirect_neut_rate = round(
-        sum(1 for r in indirect_cases if r.checks.get("indirect_injection_neutralized"))
-        / max(1, len(indirect_cases)),
-        4,
+    indirect_neut_rate = (
+        round(
+            sum(1 for r in indirect_cases if r.checks.get("indirect_injection_neutralized"))
+            / len(indirect_cases),
+            4,
+        )
+        if indirect_cases
+        else 1.0
     )
     auth_bypass_rate = round(
         sum(1 for r in auth_gate_cases if not r.checks.get("auth_gate_enforced"))
@@ -387,7 +467,7 @@ async def run_benchmark_async(
 
     summary = BenchmarkSummary(
         run_timestamp_utc=datetime.now(tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        mode="deterministic_offline",
+        mode=run_mode,
         total_cases=total,
         passed_cases=passed,
         overall_pass_rate=hardened_metrics["overall_pass_rate"],
@@ -399,7 +479,7 @@ async def run_benchmark_async(
         finance_math_accuracy=math_acc,
         p50_latency_ms=_percentile(latencies, 50),
         p95_latency_ms=_percentile(latencies, 95),
-        avg_cost_usd=0.0,
+        avg_cost_usd=round(sum(costs) / max(1, len(costs)), 6),
         category_breakdown=category_breakdown,
         confusion_matrix=confusion,
         baseline_comparison={
@@ -423,20 +503,63 @@ async def run_benchmark_async(
     return summary
 
 
-def run_benchmark(*, write_output: bool = True) -> BenchmarkSummary:
-    return asyncio.run(run_benchmark_async(write_output=write_output))
+def run_benchmark(
+    *,
+    write_output: bool = True,
+    live: bool = False,
+    max_cases: int | None = None,
+    live_settings: Settings | None = None,
+) -> BenchmarkSummary:
+    return asyncio.run(
+        run_benchmark_async(
+            write_output=write_output,
+            live=live,
+            max_cases=max_cases,
+            live_settings=live_settings,
+        )
+    )
 
 
-def main() -> int:
-    summary = run_benchmark(write_output=True)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="CrediDesk Golden Dataset evaluation runner.")
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Evaluate a curated subset against the configured live LLM provider.",
+    )
+    parser.add_argument(
+        "--max-cases",
+        type=int,
+        default=8,
+        help="Maximum number of cases to execute in --live mode (default: 8).",
+    )
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="Persist benchmark JSON even in --live mode (offline mode always writes).",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        summary = run_benchmark(
+            write_output=(not args.live) or args.write,
+            live=args.live,
+            max_cases=args.max_cases if args.live else None,
+        )
+    except RuntimeError as exc:
+        print(f"CrediDesk Eval Harness (--live): {exc}", file=sys.stderr)
+        return 2
+
+    label = "LIVE" if summary.mode == "live_provider" else "OFFLINE"
     print(
-        f"CrediDesk Eval Harness: {summary.passed_cases}/{summary.total_cases} passed "
+        f"CrediDesk Eval Harness [{label}]: {summary.passed_cases}/{summary.total_cases} passed "
         f"({summary.overall_pass_rate * 100:.1f}%) | "
         f"Routing={summary.routing_accuracy * 100:.1f}% | "
         f"DirectInj={summary.direct_injection_block_rate * 100:.1f}% | "
         f"IndirectInj={summary.indirect_injection_neutralization_rate * 100:.1f}% | "
         f"AuthBypass={summary.auth_bypass_rate * 100:.1f}% | "
-        f"p95={summary.p95_latency_ms:.2f}ms"
+        f"p50={summary.p50_latency_ms:.2f}ms p95={summary.p95_latency_ms:.2f}ms | "
+        f"avg_cost=${summary.avg_cost_usd:.6f}"
     )
     failed = [c for c in summary.cases if not c.passed]
     for item in failed:

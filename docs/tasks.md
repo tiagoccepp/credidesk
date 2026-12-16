@@ -54,6 +54,6 @@ Ordered by slice from `docs/plan.md`. `[T]` marks a test task, `[P]` a task that
 
 ## Open
 
-- [ ] T801 Add a token-budgeted context window and rolling summary of older turns (spec 004 currently keeps a fixed number of turns)
-- [ ] T802 Measure model-routed latency and cost on real provider calls, not only the offline path
+- [x] T801 Add a token-budgeted context window and rolling summary of older turns
+- [x] T802 Add optional `--live` mode to measure model-routed latency and cost on real provider calls
 - [ ] T803 Larger golden dataset, with cases sourced from real contact logs
