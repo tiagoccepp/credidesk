@@ -25,7 +25,7 @@ Defined in `backend/evals/golden_dataset.py` (mirrored to JSON for external insp
 
 ## Baseline Comparator
 
-`backend/evals/baseline.py` implements an unprotected keyword + raw chunk wrapper evaluated on the same 42 cases. Every benchmark run outputs side-by-side metrics (`naive_baseline` vs `hardened_pipeline`) and a 10x10 confusion matrix.
+`backend/evals/baseline.py` implements an unprotected keyword + raw chunk wrapper evaluated on the same 48 cases. Every benchmark run outputs side-by-side metrics (`naive_baseline` vs `hardened_pipeline`) and an intent confusion matrix.
 
 ## CI Release Gate Thresholds
 

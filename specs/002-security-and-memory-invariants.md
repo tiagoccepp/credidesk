@@ -35,7 +35,7 @@ Implemented in `backend/app/core/budget.py` and `backend/app/core/litellm_client
 
 - Client IPs are hashed before persistence (`ip_rate_events`) and bounded at 12 requests per 10 minutes and 40 requests per 24 hours. `X-Forwarded-For` is trusted only when `TRUST_PROXY=true` or `VERCEL=1`.
 - Global daily LLM calls (`150`) and spend (`$0.50`) are tracked in SQLite (`daily_llm_usage`).
-- Multiple Google AI Studio or LiteLLM keys (`GEMINI_API_KEYS` / `LITELLM_API_KEYS`) rotate round-robin with automatic failover on HTTP `429` and `5xx` (capped at 3 keys per request, `8s` timeout).
+- Provider keys (`GROQ_API_KEYS`, `GEMINI_API_KEYS` or `LITELLM_API_KEYS`) and models rotate with automatic failover on HTTP `400`, `404`, `429` and `5xx` (capped at 3 attempts per request, `8s` timeout).
 - Exceeding any limit degrades cleanly to `deterministic_fallback` without exposing HTTP 429/500 errors to the user.
 
 ## Acceptance Criteria

@@ -3,7 +3,7 @@
 ## Guiding Constraints
 
 1. **Deterministic envelope around probabilistic calls:** The model only classifies ambiguous queries (strict Pydantic schema `LLMRouterOutput`) or drafts concise prose over pre-verified `<reference_doc>` blocks. It never receives database credentials, customer IDs, or executable tool bindings.
-2. **Low latency via tiered routing:** Unambiguous high-frequency requests and all P1 stolen-card reports resolve on the deterministic path in under 5 ms with `$0` inference cost. Ambiguous language falls through to LiteLLM only when budget and IP limits allow.
+2. **Low latency via tiered routing:** Unambiguous high-frequency requests and all P1 stolen-card reports resolve on the deterministic path in under 5 ms with `$0` inference cost. Ambiguous language falls through to the model router only when budget and IP limits allow.
 3. **Predictable memory lifecycle:** Conversational continuity and financial authorization do not share the same lifetime.
 
 ## Dual-TTL Memory Policy
