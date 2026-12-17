@@ -17,6 +17,8 @@ A reviewer decides in seconds whether the system is trustworthy. A transcript al
 - **AC-005.6** The user can start a new conversation, switch between recent ones and delete one. Threads persist in the browser.
 - **AC-005.7** Text contrast is at least 4.5:1, touch targets at least 44 px, and motion respects `prefers-reduced-motion`.
 - **AC-005.8** The interface never names the model vendor or the proxy in the header.
+- **AC-005.9** Structured artifacts (authorized balance, installment quotes, P1/handoff tickets, commercial leads, and firewall blocks) render inline as compact summary cards inside the chat transcript so reviewers see business value without opening raw JSON.
+- **AC-005.10** The empty state presents verified system guarantees and 1-click guided scenarios, the header links to the GitHub repository, and the memory inspector reports rolling summary compaction tokens (`rolling_summary_tokens`).
 
 ## Non-goals
 
