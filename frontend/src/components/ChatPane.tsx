@@ -154,9 +154,9 @@ export function ChatPane({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-white">
-      <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4 sm:px-5">
+      <div className="cd-scroll flex-1 space-y-3.5 overflow-y-auto px-4 py-4 sm:px-5">
         {turns.length === 0 && (
-          <div className="space-y-4 py-1">
+          <div className="cd-enter space-y-4 py-1">
             <div>
               <h2 className="font-display text-lg font-bold text-[#0B1220] sm:text-xl">
                 Atención y ventas para emisores de tarjetas
@@ -204,18 +204,18 @@ export function ChatPane({
                       type="button"
                       disabled={loading}
                       onClick={() => onSend(card.message, card.forceIndirect)}
-                      className="group flex min-h-[82px] cursor-pointer flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-[#1D4ED8] hover:bg-[#F8FAFC] disabled:opacity-50"
+                      className="group flex min-h-[84px] cursor-pointer flex-col justify-between rounded-xl border border-[#DDE3EC] bg-white p-3 text-left shadow-[0_1px_2px_rgba(10,16,29,0.04)] transition-[border-color,background-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-[#0369A1] hover:bg-[#F8FAFC] hover:shadow-[0_8px_20px_-10px_rgba(3,105,161,0.28)] active:translate-y-0 disabled:opacity-50"
                     >
                       <div className="flex w-full items-start justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1220]">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A101D]">
                           <Icon
-                            className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]"
+                            className="h-3.5 w-3.5 shrink-0 text-[#0369A1]"
                             aria-hidden="true"
                           />
                           {card.title}
                         </span>
                         <ArrowUpRight
-                          className="h-3.5 w-3.5 shrink-0 text-[#94A3B8] transition-colors group-hover:text-[#1D4ED8]"
+                          className="h-3.5 w-3.5 shrink-0 text-[#94A3B8] transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0369A1]"
                           aria-hidden="true"
                         />
                       </div>
@@ -252,8 +252,8 @@ export function ChatPane({
         {turns.map((turn) => {
           if (turn.role === "user") {
             return (
-              <div key={turn.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#0B1220] px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-xs">
+              <div key={turn.id} className="cd-enter flex justify-end">
+                <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#0A101D] px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-xs">
                   {turn.text}
                 </div>
               </div>
@@ -271,7 +271,7 @@ export function ChatPane({
             );
 
           return (
-            <div key={turn.id} className="flex justify-start">
+            <div key={turn.id} className="cd-enter flex justify-start">
               <div
                 role="button"
                 tabIndex={0}
@@ -282,10 +282,10 @@ export function ChatPane({
                     onSelectTurn(resp);
                   }
                 }}
-                className={`w-full max-w-[94%] cursor-pointer rounded-2xl rounded-bl-sm border px-3.5 py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors ${
+                className={`w-full max-w-[94%] cursor-pointer rounded-2xl rounded-bl-sm border px-3.5 py-3 text-left shadow-[0_1px_2px_rgba(10,16,29,0.04)] transition-[border-color,background-color,box-shadow] duration-150 ${
                   isSelected
-                    ? "border-[#1D4ED8] bg-[#F8FAFC] ring-1 ring-[#1D4ED8]/15"
-                    : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1]"
+                    ? "border-[#0369A1] bg-[#F8FAFC] ring-1 ring-[#0369A1]/15"
+                    : "border-[#DDE3EC] bg-white hover:border-[#C4CFDE]"
                 }`}
               >
                 {resp && badge && (
@@ -336,9 +336,17 @@ export function ChatPane({
         })}
 
         {loading && (
-          <div className="flex justify-start">
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#475569]">
-              Ejecutando pipeline de seguridad y ruteo...
+          <div className="cd-enter flex justify-start">
+            <div className="w-full max-w-[82%] space-y-2 rounded-xl border border-[#DDE3EC] bg-[#F8FAFC] px-3.5 py-3">
+              <div className="flex items-center gap-2 font-mono text-xs text-[#475569]">
+                <span className="inline-flex items-center gap-1" aria-hidden="true">
+                  <span className="cd-dot h-1.5 w-1.5 rounded-full bg-[#0369A1]" />
+                  <span className="cd-dot cd-dot-2 h-1.5 w-1.5 rounded-full bg-[#0369A1]" />
+                  <span className="cd-dot cd-dot-3 h-1.5 w-1.5 rounded-full bg-[#0369A1]" />
+                </span>
+                <span>Ejecutando pipeline de seguridad y ruteo…</span>
+              </div>
+              <div className="cd-sweep-track h-1 w-full rounded-full bg-[#E2E8F0]" aria-hidden="true" />
             </div>
           </div>
         )}
@@ -445,14 +453,14 @@ export function ChatPane({
               maxLength={600}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Escribí una consulta (disponible, devolución, adelanto, reclamo)..."
-              className="min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0B1220] placeholder:text-[#64748B] focus:border-[#1D4ED8] focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-[#C4CFDE] bg-white px-3.5 text-sm text-[#0A101D] placeholder:text-[#64748B] transition-colors focus:border-[#0369A1] focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={loading || !draft.trim()}
             aria-label="Enviar mensaje"
-            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0B1220] px-4 text-sm font-medium text-white transition-colors hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0A101D] px-4 text-sm font-medium text-white shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#1E293B] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Enviar</span>

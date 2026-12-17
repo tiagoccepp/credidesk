@@ -151,7 +151,7 @@ export function TopBar({
             </button>
 
             {historyOpen && (
-              <div className="absolute right-0 mt-1.5 w-72 rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-lg">
+              <div className="cd-menu-enter absolute right-0 mt-1.5 w-72 rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-[0_12px_32px_-12px_rgba(10,16,29,0.22)]">
                 <div className="flex items-center justify-between border-b border-[#E2E8F0] px-2.5 py-1.5">
                   <span className="text-[11px] font-semibold text-[#0F172A]">
                     Conversaciones en memoria
@@ -210,7 +210,7 @@ export function TopBar({
             type="button"
             onClick={onNewConversation}
             disabled={busy}
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-[#0B1220] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-50"
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-[#0A101D] px-3 text-xs font-medium text-white shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#1E293B] active:translate-y-px disabled:opacity-50"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Nueva conversación</span>

@@ -92,8 +92,8 @@ export function InspectorPane({ response }: InspectorPaneProps) {
 
   if (!response) {
     return (
-      <aside className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#F6F8FB] p-4">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <aside className="cd-scroll flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#F4F6F9] p-4">
+        <div className="cd-enter rounded-xl border border-[#DDE3EC] bg-white p-4 shadow-[0_1px_2px_rgba(10,16,29,0.04)]">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-sm font-bold text-[#0B1220]">
               Radiografía del pipeline en vivo
@@ -153,7 +153,10 @@ export function InspectorPane({ response }: InspectorPaneProps) {
   const summaryTokens = response.memory.rolling_summary_tokens ?? 0;
 
   return (
-    <aside className="flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto bg-[#F6F8FB] p-4">
+    <aside
+      key={`${response.router.intent}-${response.total_latency_ms}`}
+      className="cd-scroll cd-enter flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto bg-[#F4F6F9] p-4"
+    >
       {/* Summary KPI Grid */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -217,7 +220,7 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                 ? "bg-[#B91C1C]"
                 : st.status === "auth_required" || st.status === "fallback"
                   ? "bg-[#D97706]"
-                  : "bg-[#1D4ED8]";
+                  : "bg-[#0369A1]";
             return (
               <div key={`${st.stage}-${i}`} className="relative text-xs">
                 <span
@@ -225,7 +228,7 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                   aria-hidden="true"
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-medium text-[#0B1220]">
+                  <span className="font-mono font-medium text-[#0A101D]">
                     {st.stage}
                   </span>
                   <span className="truncate text-[11px] text-[#475569]">
@@ -235,9 +238,9 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                     {st.duration_ms.toFixed(2)} ms
                   </span>
                 </div>
-                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-[#EDF1F6]">
                   <div
-                    className={`h-full rounded-full ${tone}`}
+                    className={`cd-bar-fill h-full rounded-full ${tone}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -378,9 +381,9 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                 {response.memory.context_tokens_used} / {response.memory.context_token_budget} tok
               </span>
             </div>
-            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#EDF1F6]">
               <div
-                className="h-full rounded-full bg-[#0B1220]"
+                className="cd-bar-fill h-full rounded-full bg-[#0A101D]"
                 style={{ width: `${tokenPct}%` }}
               />
             </div>
