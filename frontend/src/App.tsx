@@ -268,7 +268,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="flex min-h-screen flex-col bg-[#F6F8FB] text-[#0B1220]">
       <TopBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -344,6 +344,12 @@ export default function App() {
                 turns={turns}
                 latestResponse={latestAssistantTurn?.response ?? null}
                 demoCustomer={catalog?.demo_customer ?? null}
+                evalSummary={
+                  benchmark
+                    ? { passed: benchmark.passed_cases, total: benchmark.total_cases }
+                    : null
+                }
+                intentCount={catalog?.intents.length ?? 11}
                 loading={loadingChat}
                 error={chatError}
                 onSend={handleSend}

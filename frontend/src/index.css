@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f6f8fb;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;
   --border-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
-  --text-primary: #0f172a;
+  --text-primary: #0b1220;
   --text-secondary: #475569;
   --accent-primary: #1d4ed8;
   --accent-primary-hover: #1e40af;
@@ -21,6 +21,12 @@
     font-feature-settings: "tnum" 1;
   }
 
+  .font-display {
+    font-family: "Plus Jakarta Sans", "IBM Plex Sans", -apple-system, sans-serif;
+    letter-spacing: -0.025em;
+    font-feature-settings: "tnum" 1;
+  }
+
   code,
   pre,
   .font-mono {
@@ -31,6 +37,15 @@
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

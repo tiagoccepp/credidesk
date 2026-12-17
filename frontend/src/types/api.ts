@@ -76,6 +76,7 @@ export interface MemoryTrace {
   turns_dropped: number;
   context_tokens_used: number;
   context_token_budget: number;
+  rolling_summary_tokens?: number;
   pinned_slots: Record<string, unknown>;
   checkpoint_hydrated?: boolean;
 }

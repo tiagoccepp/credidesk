@@ -90,12 +90,12 @@ export function EvalDashboard({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4">
         <div>
-          <h2 className="text-base font-semibold text-[#0F172A]">
-            Eval Harness · Golden Dataset ({benchmark.total_cases} casos)
+          <h2 className="font-display text-base font-bold text-[#0B1220]">
+            Evaluación automatizada ({benchmark.total_cases} casos)
           </h2>
           <p className="mt-0.5 text-xs text-[#475569]">
-            Ejecución reproducible sin depender de vibes ni cuota externa · Última corrida:{" "}
-            <span className="font-mono text-[#0F172A]">{benchmark.run_timestamp_utc}</span>
+            Suite reproducible offline ($0 de cuota) contra un chatbot sin controles. Última corrida:{" "}
+            <span className="font-mono text-[#0B1220]">{benchmark.run_timestamp_utc}</span>
           </p>
         </div>
         <button

@@ -6,6 +6,7 @@ import {
   Copy,
   Database,
   FileSearch,
+  Layers,
   Lock,
   ShieldAlert,
   ShieldCheck,
@@ -28,6 +29,55 @@ function formatDurationSeconds(sec: number): string {
   return mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
 }
 
+const ARCHITECTURE_GROUPS = [
+  {
+    group: "Perímetro de seguridad",
+    accent: "text-[#B91C1C] bg-[#FEF2F2] border-[#FECACA]",
+    items: [
+      [
+        "Enmascaramiento PII",
+        "C.I., PAN (Luhn), CVV, email y teléfono redactados antes de IA o logs.",
+      ],
+      [
+        "Control de cuota y firewall",
+        "Ventana por IP (10m/24h), tope diario USD y reglas anti prompt injection.",
+      ],
+      [
+        "Detector de enojo",
+        "Escala a supervisor P2 ante bronca explícita, BCU o 2 fallos seguidos.",
+      ],
+    ],
+  },
+  {
+    group: "Memoria y ruteo híbrido",
+    accent: "text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]",
+    items: [
+      [
+        "Memoria Dual-TTL y checkpoint",
+        "30m inactivo, 120m tarea activa, 10m auth estricta, resumen progresivo y firma HMAC.",
+      ],
+      [
+        "Router de 11 rutas",
+        "Reglas determinísticas en < 5 ms; modelo estructurado solo para mensajes ambiguos.",
+      ],
+    ],
+  },
+  {
+    group: "Ejecución y verificación",
+    accent: "text-[#047857] bg-[#ECFDF5] border-[#BBF7D0]",
+    items: [
+      [
+        "Auth OTP, Decimal y HITL",
+        "Lecturas acotadas al cliente autenticado; cuotas exactas en código; confirmación humana en bloqueos.",
+      ],
+      [
+        "RAG híbrido y verificador",
+        "BM25 + TF-IDF (RRF) con sanitizer; verifica citas [DOC-...] y escala si no hay respaldo.",
+      ],
+    ],
+  },
+] as const;
+
 export function InspectorPane({ response }: InspectorPaneProps) {
   const [copied, setCopied] = useState(false);
 
@@ -41,34 +91,45 @@ export function InspectorPane({ response }: InspectorPaneProps) {
   };
 
   if (!response) {
-    const layers = [
-      ["1. Enmascaramiento PII", "C.I. uruguaya, PAN (Luhn), CVV, email y teléfono redactados antes de IA/logs."],
-      ["2. Control de cuota y costos", "Límite por IP (10m/24h) + tope diario USD en SQLite + respaldo sin costo."],
-      ["3. Firewall Directo", "Normalización Unicode, zero-width, Base64 y reglas anti role-override / SQL."],
-      ["4. Detector de Enojo", "Detecta bronca, amenazas al BCU o 2 fallos seguidos y deriva a supervisor P2."],
-      ["5. Memoria Dual-TTL", "30m inactivo · 120m tarea activa · 10m auth estricta · 24h tope · 1200 tok."],
-      ["6. Router híbrido", "Reglas rápidas (<5ms), clasificación en Groq con rotación de modelos y rechazo directo en código."],
-      ["7. Auth OTP + HITL", "customer_id derivado solo del servidor; bloqueos exigen confirmación humana."],
-      ["8. RAG Híbrido + Auto-Handoff", "FTS5 BM25 + TF-IDF RRF + sanitizer; si no hay fuente verificada escala a humano."],
-      ["9. Verificador de Citas", "Bloquea citas fabricadas [DOC-...] y fugas de PII antes de responder."],
-    ];
     return (
-      <aside className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#F8FAFC] p-4">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
-          <h2 className="text-sm font-semibold text-[#0F172A]">
-            Radiografía de ejecución en tiempo real
-          </h2>
+      <aside className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#F6F8FB] p-4">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-bold text-[#0B1220]">
+              Radiografía del pipeline en vivo
+            </h2>
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F6F8FB] px-2 py-0.5 font-mono text-[10px] text-[#475569]">
+              <Layers className="h-3 w-3" aria-hidden="true" />9 etapas
+            </span>
+          </div>
           <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-            Enviá un mensaje o tocá un escenario rápido para inspeccionar trazas
-            por etapa, clasificación, memoria Dual-TTL, JSON generado y chunks RAG.
+            Elegí un escenario a la izquierda para inspeccionar cada capa: tiempo
+            por etapa, consumo real, memoria firmada, JSON validado y fuentes RAG.
           </p>
-          <div className="mt-4 divide-y divide-[#E2E8F0] border-t border-[#E2E8F0]">
-            {layers.map(([title, desc]) => (
-              <div key={title} className="py-2.5">
-                <div className="font-mono text-xs font-medium text-[#0F172A]">
-                  {title}
+
+          <div className="mt-4 space-y-3">
+            {ARCHITECTURE_GROUPS.map((section) => (
+              <div
+                key={section.group}
+                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3"
+              >
+                <span
+                  className={`inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold ${section.accent}`}
+                >
+                  {section.group}
+                </span>
+                <div className="mt-2 space-y-2">
+                  {section.items.map(([title, desc]) => (
+                    <div key={title}>
+                      <div className="text-xs font-semibold text-[#0B1220]">
+                        {title}
+                      </div>
+                      <div className="text-xs leading-snug text-[#475569]">
+                        {desc}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <div className="mt-0.5 text-xs text-[#475569]">{desc}</div>
               </div>
             ))}
           </div>
@@ -88,41 +149,47 @@ export function InspectorPane({ response }: InspectorPaneProps) {
     0.1,
     ...response.stages.map((s) => s.duration_ms),
   );
+  const pinnedEntries = Object.entries(response.memory.pinned_slots);
+  const summaryTokens = response.memory.rolling_summary_tokens ?? 0;
 
   return (
-    <aside className="flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto bg-[#F8FAFC] p-4">
+    <aside className="flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto bg-[#F6F8FB] p-4">
       {/* Summary KPI Grid */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="text-[11px] text-[#475569]">Intent clasificado</div>
-          <div className="mt-0.5 truncate font-mono text-xs font-semibold text-[#0F172A]">
+          <div className="mt-0.5 truncate font-mono text-xs font-semibold text-[#0B1220]">
             {response.router.intent}
           </div>
           <div className="mt-0.5 font-mono text-[10px] text-[#64748B]">
             conf {(response.router.confidence * 100).toFixed(0)}% · {response.router.source}
           </div>
         </div>
-        <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="text-[11px] text-[#475569]">Latencia total</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-[#0F172A]">
-            {response.total_latency_ms.toFixed(2)} ms
+          <div className="mt-0.5 font-display text-sm font-bold text-[#0B1220]">
+            {response.total_latency_ms.toFixed(1)} ms
           </div>
           <div className="mt-0.5 font-mono text-[10px] text-[#64748B]">
             {response.stages.length} etapas trazadas
           </div>
         </div>
-        <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="text-[11px] text-[#475569]">Consulta a IA</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-[#0F172A]">
+          <div
+            className={`mt-0.5 font-display text-sm font-bold ${
+              response.quota.llm_called ? "text-[#1D4ED8]" : "text-[#047857]"
+            }`}
+          >
             {response.quota.llm_called ? "Sí" : "No ($0)"}
           </div>
           <div className="mt-0.5 font-mono text-[10px] text-[#64748B]">
             ${response.quota.estimated_cost_usd.toFixed(5)} USD
           </div>
         </div>
-        <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="text-[11px] text-[#475569]">Estado FSM</div>
-          <div className="mt-0.5 font-mono text-xs font-semibold text-[#0F172A]">
+          <div className="mt-0.5 truncate font-mono text-xs font-semibold text-[#0B1220]">
             {response.memory.fsm_state}
           </div>
           <div className="mt-0.5 font-mono text-[10px] text-[#64748B]">
@@ -131,10 +198,10 @@ export function InspectorPane({ response }: InspectorPaneProps) {
         </div>
       </div>
 
-      {/* Stage Execution Trace */}
-      <section className="rounded-lg border border-[#E2E8F0] bg-white p-3">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+      {/* Stage Execution Timeline */}
+      <section className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1220]">
             <Terminal className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
             <span>Traza de etapas del pipeline</span>
           </h3>
@@ -142,7 +209,7 @@ export function InspectorPane({ response }: InspectorPaneProps) {
             {response.execution_path}
           </span>
         </div>
-        <div className="mt-2.5 space-y-1.5">
+        <div className="mt-3 space-y-2 border-l-2 border-[#E2E8F0] pl-3">
           {response.stages.map((st, i) => {
             const pct = Math.max(4, Math.round((st.duration_ms / maxStageMs) * 100));
             const tone =
@@ -152,9 +219,13 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                   ? "bg-[#D97706]"
                   : "bg-[#1D4ED8]";
             return (
-              <div key={`${st.stage}-${i}`} className="text-xs">
+              <div key={`${st.stage}-${i}`} className="relative text-xs">
+                <span
+                  className={`absolute -left-[17px] top-1.5 h-2 w-2 rounded-full ring-2 ring-white ${tone}`}
+                  aria-hidden="true"
+                />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-medium text-[#0F172A]">
+                  <span className="font-mono font-medium text-[#0B1220]">
                     {st.stage}
                   </span>
                   <span className="truncate text-[11px] text-[#475569]">
@@ -178,23 +249,23 @@ export function InspectorPane({ response }: InspectorPaneProps) {
 
       {/* Security + Dual-TTL Memory */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <section className="rounded-lg border border-[#E2E8F0] bg-white p-3">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1220]">
             {response.security.direct_injection_blocked ? (
               <ShieldAlert className="h-3.5 w-3.5 text-[#B91C1C]" aria-hidden="true" />
             ) : (
-              <ShieldCheck className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
             )}
             <span>Guardrails y Seguridad</span>
           </h3>
-          <dl className="mt-2 space-y-1.5 text-xs">
+          <dl className="mt-2.5 space-y-1.5 text-xs">
             <div className="flex justify-between gap-2">
               <dt className="text-[#475569]">Inyección directa</dt>
               <dd
                 className={`font-mono font-medium ${
                   response.security.direct_injection_blocked
                     ? "text-[#B91C1C]"
-                    : "text-[#15803D]"
+                    : "text-[#047857]"
                 }`}
               >
                 {response.security.direct_injection_blocked
@@ -208,7 +279,7 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                 className={`font-mono font-medium ${
                   response.security.indirect_injection_neutralized
                     ? "text-[#B45309]"
-                    : "text-[#15803D]"
+                    : "text-[#047857]"
                 }`}
               >
                 {response.security.indirect_injection_neutralized
@@ -224,53 +295,53 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                     ? "text-[#B91C1C]"
                     : response.security.frustration_level === "moderate"
                       ? "text-[#B45309]"
-                      : "text-[#15803D]"
+                      : "text-[#047857]"
                 }`}
               >
                 {response.security.frustration_level === "high"
-                  ? "Alto -> Derivado a humano"
+                  ? "Alto (derivado)"
                   : response.security.frustration_level === "moderate"
-                    ? `Moderado (strike ${response.security.frustration_strikes}/2)`
+                    ? `Moderado (${response.security.frustration_strikes}/2)`
                     : "Bajo"}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
               <dt className="text-[#475569]">Verificador de citas</dt>
-              <dd className="font-mono font-medium text-[#15803D]">
+              <dd className="font-mono font-medium text-[#047857]">
                 {response.security.citation_check_passed ? "Verificado" : "Fallback aplicado"}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
               <dt className="text-[#475569]">PII redactado</dt>
-              <dd className="font-mono text-[#0F172A]">
+              <dd className="font-mono text-[#0B1220]">
                 {response.security.pii_detected.length > 0
                   ? response.security.pii_detected.join(", ")
                   : "Ninguno"}
               </dd>
             </div>
           </dl>
-          <div className="mt-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] p-2 font-mono text-[11px] text-[#334155]">
-            <div className="text-[10px] text-[#64748B]">Entrada redactada:</div>
+          <div className="mt-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2 font-mono text-[11px] text-[#334155]">
+            <div className="text-[10px] text-[#64748B]">Entrada redactada</div>
             <div className="mt-0.5 break-words">{response.security.masked_input}</div>
           </div>
         </section>
 
-        <section className="rounded-lg border border-[#E2E8F0] bg-white p-3">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1220]">
             <Clock className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
             <span>Memoria Dual-TTL y Contexto</span>
           </h3>
-          <dl className="mt-2 space-y-1.5 text-xs">
+          <dl className="mt-2.5 space-y-1.5 text-xs">
             <div className="flex justify-between gap-2">
               <dt className="text-[#475569]">Política TTL sesión</dt>
-              <dd className="font-mono font-medium text-[#0F172A]">
+              <dd className="font-mono font-medium text-[#0B1220]">
                 {response.memory.session_ttl_policy} (
                 {formatDurationSeconds(response.memory.session_ttl_remaining_s)})
               </dd>
             </div>
             <div className="flex justify-between gap-2">
               <dt className="text-[#475569]">TTL Autorización (10m)</dt>
-              <dd className="inline-flex items-center gap-1 font-mono font-medium text-[#0F172A]">
+              <dd className="inline-flex items-center gap-1 font-mono font-medium text-[#0B1220]">
                 <Lock className="h-3 w-3 text-[#64748B]" aria-hidden="true" />
                 {response.memory.auth_verified
                   ? formatDurationSeconds(response.memory.auth_ttl_remaining_s)
@@ -279,17 +350,23 @@ export function InspectorPane({ response }: InspectorPaneProps) {
             </div>
             <div className="flex justify-between gap-2">
               <dt className="text-[#475569]">Ventana de turnos</dt>
-              <dd className="font-mono text-[#0F172A]">
-                {response.memory.turns_in_window} activos · {response.memory.turns_dropped} recortados
+              <dd className="font-mono text-[#0B1220]">
+                {response.memory.turns_in_window} activos · {response.memory.turns_dropped} compactados
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-[#475569]">Continuidad de sesión</dt>
-              <dd className="font-mono text-[#0F172A]">
+              <dt className="text-[#475569]">Resumen progresivo</dt>
+              <dd className="font-mono text-[#0B1220]">
+                {summaryTokens > 0 ? `${summaryTokens} tok` : "No requerido"}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-[#475569]">Continuidad</dt>
+              <dd className="font-mono text-[#0B1220]">
                 {response.memory.checkpoint_hydrated
-                  ? "Restaurada (HMAC-SHA256)"
+                  ? "Restaurada (HMAC)"
                   : response.session_checkpoint
-                    ? "Firmada (HMAC-SHA256)"
+                    ? "Firmada (HMAC)"
                     : "Local"}
               </dd>
             </div>
@@ -303,14 +380,21 @@ export function InspectorPane({ response }: InspectorPaneProps) {
             </div>
             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
               <div
-                className="h-full rounded-full bg-[#0F172A]"
+                className="h-full rounded-full bg-[#0B1220]"
                 style={{ width: `${tokenPct}%` }}
               />
             </div>
           </div>
-          {Object.keys(response.memory.pinned_slots).length > 0 && (
-            <div className="mt-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] p-2 font-mono text-[11px] text-[#334155]">
-              Slots fijados: {JSON.stringify(response.memory.pinned_slots)}
+          {pinnedEntries.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {pinnedEntries.map(([k, v]) => (
+                <span
+                  key={k}
+                  className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[10px] text-[#334155]"
+                >
+                  {k}: <strong className="text-[#0B1220]">{String(v)}</strong>
+                </span>
+              ))}
             </div>
           )}
         </section>
@@ -318,20 +402,20 @@ export function InspectorPane({ response }: InspectorPaneProps) {
 
       {/* Structured Output Artifact */}
       {response.structured_artifact && (
-        <section className="rounded-lg border border-[#E2E8F0] bg-white p-3">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+            <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1220]">
               <Database className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
               <span>Artefacto estructurado (JSON validado)</span>
             </h3>
             <button
               type="button"
               onClick={copyJson}
-              className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] text-[#334155] hover:bg-[#F1F5F9]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-1 font-mono text-[11px] text-[#334155] hover:bg-[#F1F5F9]"
             >
               {copied ? (
                 <>
-                  <Check className="h-3 w-3 text-[#15803D]" aria-hidden="true" />
+                  <Check className="h-3 w-3 text-[#047857]" aria-hidden="true" />
                   <span>Copiado</span>
                 </>
               ) : (
@@ -342,7 +426,7 @@ export function InspectorPane({ response }: InspectorPaneProps) {
               )}
             </button>
           </div>
-          <pre className="mt-2 max-h-56 overflow-auto rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 font-mono text-[11px] leading-relaxed text-[#0F172A]">
+          <pre className="mt-2 max-h-56 overflow-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 font-mono text-[11px] leading-relaxed text-[#0B1220]">
             {JSON.stringify(response.structured_artifact, null, 2)}
           </pre>
         </section>
@@ -350,23 +434,23 @@ export function InspectorPane({ response }: InspectorPaneProps) {
 
       {/* Hybrid RAG Chunks */}
       {response.retrieved_chunks.length > 0 && (
-        <section className="rounded-lg border border-[#E2E8F0] bg-white p-3">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1220]">
             <FileSearch className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
-            <span>Fuentes recuperadas (RAG Híbrido BM25 + Vector · RRF)</span>
+            <span>Fuentes recuperadas (RAG Híbrido BM25 + Vector)</span>
           </h3>
-          <div className="mt-2 space-y-2">
+          <div className="mt-2.5 space-y-2">
             {response.retrieved_chunks.map((chunk) => (
               <div
                 key={chunk.doc_id}
-                className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5"
+                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <span className="rounded border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#1D4ED8]">
                       {chunk.doc_id}
                     </span>
-                    <span className="text-xs font-medium text-[#0F172A]">
+                    <span className="text-xs font-medium text-[#0B1220]">
                       {chunk.title}
                     </span>
                   </div>
@@ -375,14 +459,13 @@ export function InspectorPane({ response }: InspectorPaneProps) {
                     {chunk.rrf_score.toFixed(4)}
                   </span>
                 </div>
-                {chunk.sanitized && (
+                {chunk.sanitized ? (
                   <div className="mt-1.5 inline-flex items-center gap-1 rounded border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] text-[#B45309]">
                     <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                     Directiva oculta removida: {chunk.neutralized_patterns.join(", ")}
                   </div>
-                )}
-                {!chunk.sanitized && (
-                  <div className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] text-[#15803D]">
+                ) : (
+                  <div className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] text-[#047857]">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     Sanitizer OK
                   </div>

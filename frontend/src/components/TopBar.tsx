@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
+  Code2,
   FlaskConical,
   History,
   MessageSquarePlus,
@@ -67,15 +68,15 @@ export function TopBar({
     <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] bg-[#0F172A] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B1220] text-white shadow-xs">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-base font-semibold tracking-tight text-[#0F172A]">
-              CrediDesk Core
+            <h1 className="font-display text-base font-bold text-[#0B1220]">
+              CrediDesk
             </h1>
             <p className="hidden text-xs text-[#475569] sm:block">
-              Atención y ventas · Emisor de tarjetas
+              Operaciones y ventas de tarjetas
             </p>
           </div>
         </div>
@@ -125,6 +126,17 @@ export function TopBar({
               ${usdSpent.toFixed(3)} / ${usdLimit.toFixed(2)}
             </span>
           </div>
+
+          <a
+            href="https://github.com/tiagoccepp/credidesk"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#334155] transition-colors hover:border-[#0B1220] hover:text-[#0B1220]"
+            title="Ver código fuente y especificaciones en GitHub"
+          >
+            <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Código</span>
+          </a>
 
           <div ref={menuRef} className="relative">
             <button
@@ -198,7 +210,7 @@ export function TopBar({
             type="button"
             onClick={onNewConversation}
             disabled={busy}
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-[#0F172A] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-50"
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md bg-[#0B1220] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1E293B] disabled:opacity-50"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Nueva conversación</span>
